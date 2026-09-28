@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: treinotrack-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: treinotrack
+      MYSQL_USER: treino
+      MYSQL_PASSWORD: treino123
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: ./backend
+    container_name: treinotrack-app
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: treino
+      DB_PASSWORD: treino123
+      DB_NAME: treinotrack
+      JWT_SECRET: troque-este-segredo-por-um-bem-grande
+      JWT_EXPIRES: 8h
+      ADMIN_EMAIL: admin@treinotrack.com
+      ADMIN_PASSWORD: admin123
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
