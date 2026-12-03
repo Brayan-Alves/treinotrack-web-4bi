@@ -3,6 +3,8 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
+const autenticar = require('./middlewares/auth');
+const authRoutes = require('./routes/authRoutes');
 const maquinaRoutes = require('./routes/maquinaRoutes');
 const treinoRoutes = require('./routes/treinoRoutes');
 
@@ -16,9 +18,10 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-// Rotas da API
-app.use('/api/maquinas', maquinaRoutes);
-app.use('/api/treinos', treinoRoutes);
+// Rotas da API (máquinas e treinos só com login)
+app.use('/api/auth', authRoutes);
+app.use('/api/maquinas', autenticar, maquinaRoutes);
+app.use('/api/treinos', autenticar, treinoRoutes);
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
 
 // Front-end: o backend também entrega a pasta frontend

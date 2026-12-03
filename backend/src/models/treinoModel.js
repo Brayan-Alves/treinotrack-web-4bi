@@ -16,23 +16,24 @@ function dataValida(data) {
 
 // Grava o treino e as máquinas juntos numa transação:
 // se alguma parte falhar, nada fica salvo pela metade.
-// Devolve o id do treino, ou null se for edição de um treino que não existe.
-async function salvar(dados, id = null) {
+// Devolve o id do treino, ou null se for edição de um treino que não existe (ou é de outro usuário).
+async function salvar(dados, usuarioId, id = null) {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
 
     if (id) {
-      const [r] = await conn.query('UPDATE treinos SET data = ?, nome = ?, observacoes = ? WHERE id = ?',
-        [dados.data, dados.nome, dados.observacoes, id]);
+      const [r] = await conn.query(
+        'UPDATE treinos SET data = ?, nome = ?, observacoes = ? WHERE id = ? AND usuario_id = ?',
+        [dados.data, dados.nome, dados.observacoes, id, usuarioId]);
       if (r.affectedRows === 0) {
         await conn.rollback();
         return null;
       }
       await conn.query('DELETE FROM exercicios WHERE treino_id = ?', [id]);
     } else {
-      const [r] = await conn.query('INSERT INTO treinos (data, nome, observacoes) VALUES (?, ?, ?)',
-        [dados.data, dados.nome, dados.observacoes]);
+      const [r] = await conn.query('INSERT INTO treinos (usuario_id, data, nome, observacoes) VALUES (?, ?, ?, ?)',
+        [usuarioId, dados.data, dados.nome, dados.observacoes]);
       id = r.insertId;
     }
 
@@ -97,35 +98,38 @@ const Treino = {
     return linhas[0].total === unicos.length;
   },
 
-  // Todos os treinos (mais recentes primeiro), cada um com a lista de máquinas
-  async listar() {
-    const [treinos] = await db.query('SELECT * FROM treinos ORDER BY data DESC, id DESC');
-    const [exercicios] = await db.query(`${SQL_EXERCICIOS} ORDER BY e.id`);
+  // Treinos do usuário (mais recentes primeiro), cada um com a lista de máquinas
+  async listar(usuarioId) {
+    const [treinos] = await db.query(
+      'SELECT * FROM treinos WHERE usuario_id = ? ORDER BY data DESC, id DESC', [usuarioId]);
+    const [exercicios] = await db.query(
+      `${SQL_EXERCICIOS} JOIN treinos t ON t.id = e.treino_id WHERE t.usuario_id = ? ORDER BY e.id`, [usuarioId]);
     for (const t of treinos) t.exercicios = exercicios.filter(e => e.treino_id === t.id);
     return treinos;
   },
 
-  async buscarPorId(id) {
-    const [treinos] = await db.query('SELECT * FROM treinos WHERE id = ?', [id]);
+  // null se o treino não existe ou é de outro usuário
+  async buscarPorId(id, usuarioId) {
+    const [treinos] = await db.query('SELECT * FROM treinos WHERE id = ? AND usuario_id = ?', [id, usuarioId]);
     if (treinos.length === 0) return null;
     const [exercicios] = await db.query(`${SQL_EXERCICIOS} WHERE e.treino_id = ? ORDER BY e.id`, [id]);
     return { ...treinos[0], exercicios };
   },
 
-  async criar(dados) {
-    const id = await salvar(dados);
-    return Treino.buscarPorId(id);
+  async criar(dados, usuarioId) {
+    const id = await salvar(dados, usuarioId);
+    return Treino.buscarPorId(id, usuarioId);
   },
 
-  // Devolve o treino atualizado, ou null se o id não existe
-  async atualizar(id, dados) {
-    const salvo = await salvar(dados, id);
-    return salvo ? Treino.buscarPorId(id) : null;
+  // Devolve o treino atualizado, ou null se não existe (ou é de outro usuário)
+  async atualizar(id, dados, usuarioId) {
+    const salvo = await salvar(dados, usuarioId, id);
+    return salvo ? Treino.buscarPorId(id, usuarioId) : null;
   },
 
   // As máquinas do treino saem junto (ON DELETE CASCADE no banco)
-  async excluir(id) {
-    const [r] = await db.query('DELETE FROM treinos WHERE id = ?', [id]);
+  async excluir(id, usuarioId) {
+    const [r] = await db.query('DELETE FROM treinos WHERE id = ? AND usuario_id = ?', [id, usuarioId]);
     return r.affectedRows > 0;
   },
 };

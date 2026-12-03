@@ -1,14 +1,21 @@
--- TreinoTrack - treinos de exemplo (opcional, para a apresentação)
+-- TreinoTrack - usuário e treinos de exemplo (opcional, para a apresentação)
+-- Login: demo@treinotrack.com  /  senha: 123456
 -- Rodar com o banco no ar (funciona no PowerShell e no bash):
 --   docker cp db/seed.sql treinotrack-db:/seed.sql
 --   docker exec treinotrack-db sh -c "mysql -utreino -ptreino123 --default-character-set=utf8mb4 treinotrack < /seed.sql"
 
 SET NAMES utf8mb4;
 
-INSERT INTO treinos (data, nome, observacoes) VALUES
-  ('2026-11-30', 'Peito e tríceps', 'Aumentei a carga no supino'),
-  ('2026-12-01', 'Costas e bíceps', NULL),
-  ('2026-12-02', 'Pernas',          'Leg press pesado hoje');
+-- Senha 123456 já em hash bcrypt
+INSERT IGNORE INTO usuarios (nome, email, senha_hash) VALUES
+  ('Usuário Demo', 'demo@treinotrack.com', '$2b$10$LgwbA2K2jHbhX/RrEFxCmewx3bGuwKrwMWFlPWxDi2rckUEgk0a6G');
+
+SET @demo = (SELECT id FROM usuarios WHERE email = 'demo@treinotrack.com');
+
+INSERT INTO treinos (usuario_id, data, nome, observacoes) VALUES
+  (@demo, '2026-11-30', 'Peito e tríceps', 'Aumentei a carga no supino'),
+  (@demo, '2026-12-01', 'Costas e bíceps', NULL),
+  (@demo, '2026-12-02', 'Pernas',          'Leg press pesado hoje');
 
 -- (treino, máquina, séries, repetições, carga)
 INSERT INTO exercicios (treino_id, maquina_id, series, repeticoes, carga_kg)
@@ -24,5 +31,5 @@ FROM (
   UNION ALL SELECT 'Pernas',          'Cadeira extensora',  3, 15, 50.0
   UNION ALL SELECT 'Pernas',          'Mesa flexora',       3, 12, 35.0
 ) x
-JOIN treinos  t ON t.nome = x.treino
+JOIN treinos  t ON t.nome = x.treino AND t.usuario_id = @demo
 JOIN maquinas m ON m.nome = x.maquina;

@@ -10,12 +10,34 @@
 </head>
 <body>
 
+  <!-- ================= LOGIN / CRIAR CONTA ================= -->
+  <section id="tela-login" class="tela-login" hidden>
+    <form id="form-login" class="card form cartao-login">
+      <div class="logo">Treino<span>Track</span></div>
+      <h1 id="titulo-login">Entrar</h1>
+      <label id="campo-nome" hidden>Nome
+        <input type="text" name="nome" minlength="2" maxlength="100" autocomplete="name" />
+      </label>
+      <label>E-mail<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Senha<input type="password" name="senha" required minlength="6" maxlength="72" autocomplete="current-password" /></label>
+      <p id="login-erro" class="erro" role="alert"></p>
+      <button type="submit" id="btn-login" class="btn primario">Entrar</button>
+      <button type="button" id="trocar-modo" class="btn link">Não tem conta? Criar conta</button>
+    </form>
+  </section>
+
+  <!-- ================= APLICAÇÃO (depois do login) ================= -->
+  <div id="tela-app" hidden>
   <header class="topo">
     <div class="logo">Treino<span>Track</span></div>
     <nav id="menu" aria-label="Seções">
       <button data-aba="treinos" class="ativo" aria-current="page">Treinos</button>
       <button data-aba="maquinas">Máquinas</button>
     </nav>
+    <div class="usuario">
+      <span id="nome-usuario"></span>
+      <button type="button" id="btn-sair" class="btn fantasma pequeno">Sair</button>
+    </div>
   </header>
 
   <main>
@@ -91,6 +113,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <!-- Linha de máquina do treino (copiada pelo JS a cada "+ Adicionar máquina") -->
   <template id="modelo-exercicio">

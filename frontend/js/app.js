@@ -334,13 +334,62 @@ $('#lista-treinos').addEventListener('click', async e => {
   }
 });
 
+// ================= Login =================
+const formLogin = $('#form-login');
+let modoCadastro = false; // false = Entrar, true = Criar conta
+
+$('#trocar-modo').addEventListener('click', () => {
+  modoCadastro = !modoCadastro;
+  $('#campo-nome').hidden = !modoCadastro;
+  formLogin.elements.nome.required = modoCadastro;
+  formLogin.elements.senha.autocomplete = modoCadastro ? 'new-password' : 'current-password';
+  $('#titulo-login').textContent = modoCadastro ? 'Criar conta' : 'Entrar';
+  $('#btn-login').textContent = modoCadastro ? 'Criar conta' : 'Entrar';
+  $('#trocar-modo').textContent = modoCadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Criar conta';
+  $('#login-erro').textContent = '';
+});
+
+formLogin.addEventListener('submit', async e => {
+  e.preventDefault();
+  const dados = Object.fromEntries(new FormData(formLogin));
+  try {
+    if (modoCadastro) await api.auth.cadastro(dados);
+    else await api.auth.login(dados);
+    formLogin.reset();
+    $('#login-erro').textContent = '';
+    iniciar();
+  } catch (err) {
+    $('#login-erro').textContent = err.message;
+  }
+});
+
+$('#btn-sair').addEventListener('click', () => {
+  api.auth.sair();
+  iniciar();
+});
+
 // ================= Início =================
-(async () => {
+// Sem login mostra a tela de login; com login carrega os dados do usuário
+async function iniciar() {
+  const usuario = api.auth.usuarioLogado();
+  $('#tela-login').hidden = Boolean(usuario);
+  $('#tela-app').hidden = !usuario;
+
+  if (!usuario) {
+    formLogin.elements.email.focus();
+    return;
+  }
+
+  $('#nome-usuario').textContent = usuario.nome;
+  $('#mensagem').textContent = '';
   try {
     await carregarMaquinas();
+    limparFormMaquina();
     limparFormTreino();
     await carregarTreinos();
   } catch (err) {
     avisar('Não foi possível carregar os dados: ' + err.message, true);
   }
-})();
+}
+
+iniciar();

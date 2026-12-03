@@ -3,19 +3,29 @@
 
 SET NAMES utf8mb4;
 
--- Máquinas da academia (o usuário cadastra as que ainda não existem)
+-- Usuários (a senha fica guardada só como hash do bcrypt)
+CREATE TABLE IF NOT EXISTS usuarios (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  nome        VARCHAR(100) NOT NULL,
+  email       VARCHAR(150) NOT NULL UNIQUE,
+  senha_hash  VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Máquinas da academia, compartilhadas por todos (o usuário cadastra as que ainda não existem)
 CREATE TABLE IF NOT EXISTS maquinas (
   id              INT AUTO_INCREMENT PRIMARY KEY,
   nome            VARCHAR(100) NOT NULL UNIQUE,
   grupo_muscular  VARCHAR(30)  NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Um treino = um dia na academia (ex.: segunda-feira, treino de Peito)
+-- Um treino = um dia na academia (ex.: segunda-feira, treino de Peito). Cada usuário vê só os seus.
 CREATE TABLE IF NOT EXISTS treinos (
   id           INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id   INT         NOT NULL,
   data         DATE        NOT NULL,
   nome         VARCHAR(50) NOT NULL,
-  observacoes  VARCHAR(255) NULL
+  observacoes  VARCHAR(255) NULL,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Cada máquina usada no treino, com séries, repetições e carga

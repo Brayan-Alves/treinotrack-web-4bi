@@ -33,6 +33,7 @@ services:
       DB_USER: treino
       DB_PASSWORD: treino123
       DB_NAME: treinotrack
+      JWT_SECRET: troque-este-segredo-por-um-bem-grande
       PORT: 3000
     ports:
       - "3000:3000"
