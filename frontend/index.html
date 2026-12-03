@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TreinoTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="topo">
+    <div class="logo">Treino<span>Track</span></div>
+    <nav id="menu" aria-label="Seções">
+      <button data-aba="treinos" class="ativo" aria-current="page">Treinos</button>
+      <button data-aba="maquinas">Máquinas</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Mensagens de sucesso/erro: lidas pelos leitores de tela -->
+    <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+
+    <!-- ================= TREINOS ================= -->
+    <section id="aba-treinos">
+      <form id="form-treino" class="card form">
+        <h2 id="titulo-treino">Registrar treino</h2>
+
+        <div class="linha">
+          <label>Data
+            <input type="date" name="data" required />
+            <small id="dia-semana" class="dica"></small>
+          </label>
+          <label>Treino do dia
+            <input type="text" name="nome" list="sugestoes" placeholder="Ex.: Peito" required maxlength="50" />
+          </label>
+        </div>
+        <datalist id="sugestoes">
+          <option value="Peito"></option>
+          <option value="Costas"></option>
+          <option value="Pernas"></option>
+          <option value="Ombros"></option>
+          <option value="Braços"></option>
+          <option value="Peito e tríceps"></option>
+          <option value="Costas e bíceps"></option>
+        </datalist>
+
+        <fieldset>
+          <legend>Máquinas usadas</legend>
+          <div id="exercicios"></div>
+          <button type="button" id="add-exercicio" class="btn fantasma">+ Adicionar máquina</button>
+        </fieldset>
+
+        <label>Observações
+          <textarea name="observacoes" rows="2" maxlength="255"></textarea>
+        </label>
+
+        <div class="acoes">
+          <button type="submit" class="btn primario">Salvar treino</button>
+          <button type="button" id="cancelar-treino" class="btn fantasma" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <h2 class="titulo-secao">Histórico</h2>
+      <div id="lista-treinos"></div>
+    </section>
+
+    <!-- ================= MÁQUINAS ================= -->
+    <section id="aba-maquinas" hidden>
+      <form id="form-maquina" class="card form">
+        <h2 id="titulo-maquina">Cadastrar máquina</h2>
+        <div class="linha">
+          <label>Nome<input type="text" name="nome" required minlength="2" maxlength="100" /></label>
+          <label>Grupo muscular<select name="grupo_muscular" class="grupos" required></select></label>
+        </div>
+        <div class="acoes">
+          <button type="submit" class="btn primario">Salvar máquina</button>
+          <button type="button" id="cancelar-maquina" class="btn fantasma" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <div class="card sem-padding">
+        <table>
+          <caption>Máquinas cadastradas</caption>
+          <thead>
+            <tr><th scope="col">Máquina</th><th scope="col">Grupo</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+          </thead>
+          <tbody id="tabela-maquinas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Linha de máquina do treino (copiada pelo JS a cada "+ Adicionar máquina") -->
+  <template id="modelo-exercicio">
+    <div class="exercicio">
+      <label>Máquina<select name="maquina_id" class="maquinas" required></select></label>
+      <label>Séries<input type="number" name="series" min="1" max="20" value="3" required /></label>
+      <label>Repetições<input type="number" name="repeticoes" min="1" max="100" value="12" required /></label>
+      <label>Carga (kg)<input type="number" name="carga_kg" min="0" max="1000" step="0.5" /></label>
+      <button type="button" class="btn icone remover" aria-label="Remover esta máquina do treino">✕</button>
+    </div>
+  </template>
+
+  <!-- Cadastro rápido de máquina, aberto de dentro do treino -->
+  <dialog id="dialog-maquina" aria-labelledby="dialog-titulo">
+    <form id="form-maquina-rapida" class="form">
+      <h3 id="dialog-titulo">Nova máquina</h3>
+      <label>Nome<input type="text" name="nome" required minlength="2" maxlength="100" /></label>
+      <label>Grupo muscular<select name="grupo_muscular" class="grupos" required></select></label>
+      <p id="dialog-erro" class="erro" role="alert"></p>
+      <div class="acoes">
+        <button type="submit" class="btn primario">Cadastrar</button>
+        <button type="button" id="dialog-cancelar" class="btn fantasma">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

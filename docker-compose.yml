@@ -1,3 +1,5 @@
+name: treinotrack
+
 services:
   db:
     image: mysql:8.0
@@ -20,7 +22,9 @@ services:
       retries: 20
 
   app:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: treinotrack-app
     restart: unless-stopped
     environment:
@@ -29,10 +33,6 @@ services:
       DB_USER: treino
       DB_PASSWORD: treino123
       DB_NAME: treinotrack
-      JWT_SECRET: troque-este-segredo-por-um-bem-grande
-      JWT_EXPIRES: 8h
-      ADMIN_EMAIL: admin@treinotrack.com
-      ADMIN_PASSWORD: admin123
       PORT: 3000
     ports:
       - "3000:3000"

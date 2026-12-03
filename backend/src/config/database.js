@@ -7,9 +7,8 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'treino',
   password: process.env.DB_PASSWORD || 'treino123',
   database: process.env.DB_NAME || 'treinotrack',
-  waitForConnections: true,
-  connectionLimit: 10,
-  dateStrings: true, // devolve DATE como 'AAAA-MM-DD' em vez de objeto Date
+  dateStrings: true,     // devolve DATE como 'AAAA-MM-DD'
+  decimalNumbers: true,  // devolve DECIMAL como número (40.5) e não texto ("40.50")
 });
 
 module.exports = pool;
