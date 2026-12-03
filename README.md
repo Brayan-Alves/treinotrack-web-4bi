@@ -1,4 +1,4 @@
-# TreinoTrack 🏋️
+# TreinoTrack
 
 Controle de treinos de academia. A pessoa registra o treino do dia (ex.: **segunda-feira, Peito**),
 escolhe as máquinas que usou e anota **séries, repetições e carga** de cada uma. Se a máquina ainda
